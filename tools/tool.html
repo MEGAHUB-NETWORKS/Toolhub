@@ -37,86 +37,62 @@
   <script src="../js/logic.js"></script>
   <script src="../js/theme.js"></script>
   <script>
+    // Initialize Tool UI
     const params = new URLSearchParams(window.location.search);
     const toolId = params.get("id");
     const tool = TOOLS.find(t => t.id === toolId);
 
     if (!tool) {
       window.location.href = "../index.html";
+    } else {
+      document.title = `${tool.name} - Tools Hub`;
+      document.getElementById("toolName").innerText = tool.name;
+      document.getElementById("toolIcon").innerText = tool.icon;
+      document.getElementById("toolDesc").innerText = tool.desc;
+
+      const inputArea = document.getElementById("toolInputs");
+
+      const UI_CONFIGS = {
+        bmi: [{id:"val1",label:"Height (cm)",type:"number"},{id:"val2",label:"Weight (kg)",type:"number"}],
+        age: [{id:"date1",label:"Birth Date",type:"date"}],
+        emi: [{id:"val1",label:"Amount",type:"number"},{id:"val2",label:"Rate %",type:"number"},{id:"val3",label:"Months",type:"number"}],
+        gst: [{id:"val1",label:"Base Price",type:"number"},{id:"val2",label:"GST %",type:"number",value:18}],
+        discount: [{id:"val1",label:"Price",type:"number"},{id:"val2",label:"Discount %",type:"number"}],
+        password: [{id:"val1",label:"Length",type:"number",value:16}],
+        random: [{id:"val1",label:"Min",type:"number",value:1},{id:"val2",label:"Max",type:"number",value:100}],
+        love: [{id:"val1",label:"Name 1",type:"text"},{id:"val2",label:"Name 2",type:"text"}],
+        fuel: [{id:"val1",label:"Distance",type:"number"},{id:"val2",label:"Mileage",type:"number"},{id:"val3",label:"Price",type:"number"}]
+      };
+
+      const config = UI_CONFIGS[toolId] || [{id:"text",label:"Input Data",type:"textarea"}];
+
+      config.forEach(c => {
+        const group = document.createElement("div");
+        group.className = "input-group";
+        if (c.type === "textarea") {
+          group.innerHTML = `<label>${c.label}</label><textarea id="${c.id}" placeholder="Enter text here..."></textarea>`;
+        } else {
+          group.innerHTML = `<label>${c.label}</label><input type="${c.type}" id="${c.id}" value="${c.value || ''}">`;
+        }
+        inputArea.appendChild(group);
+      });
     }
-
-    document.title = `${tool.name} - Tools Hub`;
-    document.getElementById("toolName").innerText = tool.name;
-    document.getElementById("toolIcon").innerText = tool.icon;
-    document.getElementById("toolDesc").innerText = tool.desc;
-
-    const inputArea = document.getElementById("toolInputs");
-
-    // UI Configuration Mapping
-    const UI_CONFIGS = {
-      bmi: [
-        { id: "val1", label: "Height (cm)", type: "number" },
-        { id: "val2", label: "Weight (kg)", type: "number" }
-      ],
-      age: [
-        { id: "date1", label: "Birth Date", type: "date" }
-      ],
-      emi: [
-        { id: "val1", label: "Loan Amount ($)", type: "number" },
-        { id: "val2", label: "Interest Rate (%)", type: "number" },
-        { id: "val3", label: "Tenure (Months)", type: "number" }
-      ],
-      password: [
-        { id: "val1", label: "Length", type: "number", value: 12 }
-      ],
-      qr: [
-        { id: "text", label: "Text or URL", type: "text" }
-      ],
-      word: [
-        { id: "text", label: "Paste Text Here", type: "textarea" }
-      ],
-      json: [
-        { id: "text", label: "Paste JSON Here", type: "textarea" }
-      ],
-      love: [
-        { id: "val1", label: "Name 1", type: "text" },
-        { id: "val2", label: "Name 2", type: "text" }
-      ],
-      fuel: [
-        { id: "val1", label: "Distance (km)", type: "number" },
-        { id: "val2", label: "Mileage (km/l)", type: "number" },
-        { id: "val3", label: "Fuel Price ($)", type: "number" }
-      ]
-      // Default fallback for others
-    };
-
-    const config = UI_CONFIGS[toolId] || [
-      { id: "text", label: "Input Text / Value", type: "textarea" }
-    ];
-
-    config.forEach(c => {
-      const group = document.createElement("div");
-      group.className = "input-group";
-      if (c.type === "textarea") {
-        group.innerHTML = `<label>${c.label}</label><textarea id="${c.id}" rows="5"></textarea>`;
-      } else {
-        group.innerHTML = `<label>${c.label}</label><input type="${c.type}" id="${c.id}" value="${c.value || ''}">`;
-      }
-      inputArea.appendChild(group);
-    });
 
     function executeTool() {
       const vals = {};
-      config.forEach(c => {
-        vals[c.id] = document.getElementById(c.id).value;
-      });
+      const inputs = document.querySelectorAll('#toolInputs input, #toolInputs textarea');
+      inputs.forEach(i => vals[i.id] = i.value);
       
-      const result = LOGIC[toolId] ? LOGIC[toolId](vals) : "Tool logic coming soon!";
       const out = document.getElementById("output");
-      if (result.includes("<img")) {
-        out.innerHTML = result;
-      } else {
-        out.innerText = result;
+      try {
+        const result = LOGIC[toolId] ? LOGIC[toolId](vals) : "Logic not implemented yet.";
+        if (typeof result === 'string' && result.includes("<img")) {
+          out.innerHTML = result;
+        } else {
+          out.innerText = result;
+        }
+      } catch (e) {
+        out.innerText = "Error: " + e.message;
       }
     }
   </script>

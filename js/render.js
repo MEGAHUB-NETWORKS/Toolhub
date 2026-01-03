@@ -1,12 +1,24 @@
 
+/**
+ * Core rendering engine for the Tools Hub
+ */
+
 function renderToolCards(list, containerId = "toolsGrid") {
   const container = document.getElementById(containerId);
   if (!container) return;
+  
   container.innerHTML = "";
+  if (list.length === 0) {
+    container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-dim);'>No tools found matches your search.</p>";
+    return;
+  }
+
   list.forEach(tool => {
     const card = document.createElement("a");
     card.className = "card";
-    card.href = `tools/tool.html?id=${tool.id}`;
+    // Using relative path to ensure it works from both root and subfolders
+    const prefix = window.location.pathname.includes('/tools/') ? '' : 'tools/';
+    card.href = `${prefix}tool.html?id=${tool.id}`;
     card.innerHTML = `
       <div class="icon">${tool.icon}</div>
       <h3>${tool.name}</h3>
@@ -23,24 +35,35 @@ function initSearch() {
     const val = e.target.value.toLowerCase();
     const filtered = TOOLS.filter(t => 
       t.name.toLowerCase().includes(val) || 
-      t.cat.toLowerCase().includes(val)
+      t.cat.toLowerCase().includes(val) ||
+      t.desc.toLowerCase().includes(val)
     );
     renderToolCards(filtered);
   });
 }
 
-// Initial renders
-document.addEventListener("DOMContentLoaded", () => {
-  const path = window.location.pathname;
-  if (path.includes("index.html") || path === "/") {
+function startHub() {
+  const grid = document.getElementById("toolsGrid");
+  if (!grid) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const cat = params.get("name");
+
+  if (cat) {
+    // We are on a category page
+    const titleEl = document.querySelector('h1');
+    if (titleEl) titleEl.innerText = `${cat} Tools`;
+    renderToolCards(TOOLS.filter(t => t.cat === cat));
+  } else {
+    // We are on the homepage
     renderToolCards(TOOLS);
     initSearch();
-  } else if (path.includes("category.html")) {
-    const params = new URLSearchParams(window.location.search);
-    const cat = params.get("name");
-    if (cat) {
-      document.title = `${cat} Tools - Tools Hub`;
-      renderToolCards(TOOLS.filter(t => t.cat === cat));
-    }
   }
-});
+}
+
+// Execute initialization
+if (document.readyState === 'loading') {
+  document.addEventListener("DOMContentLoaded", startHub);
+} else {
+  startHub();
+}
