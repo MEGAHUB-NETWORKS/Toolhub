@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool - Tools Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="header">
+    <a href="../index.html" class="logo">🛠 Tools Hub</a>
+    <div class="header-right">
+      <button class="btn-icon" onclick="toggleTheme()">🌓</button>
+    </div>
+  </header>
+
+  <div style="padding: 2rem 1rem;">
+    <div class="tool-container">
+      <div class="tool-header">
+        <div id="toolIcon" style="font-size: 3rem;"></div>
+        <h1 id="toolName">Tool Name</h1>
+        <p id="toolDesc" style="color: var(--text-dim)"></p>
+      </div>
+
+      <div id="toolInputs" class="tool-ui">
+        <!-- Dynamic inputs injected by JS -->
+      </div>
+
+      <button class="btn-primary" onclick="executeTool()">Calculate / Generate</button>
+      
+      <div id="output">Result will appear here...</div>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/logic.js"></script>
+  <script src="../js/theme.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const toolId = params.get("id");
+    const tool = TOOLS.find(t => t.id === toolId);
+
+    if (!tool) {
+      window.location.href = "../index.html";
+    }
+
+    document.title = `${tool.name} - Tools Hub`;
+    document.getElementById("toolName").innerText = tool.name;
+    document.getElementById("toolIcon").innerText = tool.icon;
+    document.getElementById("toolDesc").innerText = tool.desc;
+
+    const inputArea = document.getElementById("toolInputs");
+
+    // UI Configuration Mapping
+    const UI_CONFIGS = {
+      bmi: [
+        { id: "val1", label: "Height (cm)", type: "number" },
+        { id: "val2", label: "Weight (kg)", type: "number" }
+      ],
+      age: [
+        { id: "date1", label: "Birth Date", type: "date" }
+      ],
+      emi: [
+        { id: "val1", label: "Loan Amount ($)", type: "number" },
+        { id: "val2", label: "Interest Rate (%)", type: "number" },
+        { id: "val3", label: "Tenure (Months)", type: "number" }
+      ],
+      password: [
+        { id: "val1", label: "Length", type: "number", value: 12 }
+      ],
+      qr: [
+        { id: "text", label: "Text or URL", type: "text" }
+      ],
+      word: [
+        { id: "text", label: "Paste Text Here", type: "textarea" }
+      ],
+      json: [
+        { id: "text", label: "Paste JSON Here", type: "textarea" }
+      ],
+      love: [
+        { id: "val1", label: "Name 1", type: "text" },
+        { id: "val2", label: "Name 2", type: "text" }
+      ],
+      fuel: [
+        { id: "val1", label: "Distance (km)", type: "number" },
+        { id: "val2", label: "Mileage (km/l)", type: "number" },
+        { id: "val3", label: "Fuel Price ($)", type: "number" }
+      ]
+      // Default fallback for others
+    };
+
+    const config = UI_CONFIGS[toolId] || [
+      { id: "text", label: "Input Text / Value", type: "textarea" }
+    ];
+
+    config.forEach(c => {
+      const group = document.createElement("div");
+      group.className = "input-group";
+      if (c.type === "textarea") {
+        group.innerHTML = `<label>${c.label}</label><textarea id="${c.id}" rows="5"></textarea>`;
+      } else {
+        group.innerHTML = `<label>${c.label}</label><input type="${c.type}" id="${c.id}" value="${c.value || ''}">`;
+      }
+      inputArea.appendChild(group);
+    });
+
+    function executeTool() {
+      const vals = {};
+      config.forEach(c => {
+        vals[c.id] = document.getElementById(c.id).value;
+      });
+      
+      const result = LOGIC[toolId] ? LOGIC[toolId](vals) : "Tool logic coming soon!";
+      const out = document.getElementById("output");
+      if (result.includes("<img")) {
+        out.innerHTML = result;
+      } else {
+        out.innerText = result;
+      }
+    }
+  </script>
+</body>
+</html>

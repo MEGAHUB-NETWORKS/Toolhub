@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Tool</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header><h1 id="title"></h1></header>
+
+<div class="ad center">
+<script>
+atOptions={'key':'4f52a4b1f5dba3d1b6bf80d44634631d','format':'iframe','height':250,'width':300};
+</script>
+<script src="https://www.highperformanceformat.com/4f52a4b1f5dba3d1b6bf80d44634631d/invoke.js"></script>
+</div>
+
+<main>
+<input id="inp" placeholder="Input">
+<input id="w" placeholder="Weight">
+<input id="h" placeholder="Height">
+<input id="p" placeholder="Principal">
+<input id="r" placeholder="Rate">
+<input id="d" placeholder="Discount">
+<input id="g" placeholder="Gain">
+<input id="m" placeholder="Mileage">
+<input id="a" type="date">
+<input id="b" type="date">
+<button onclick="run()">Run</button>
+<pre id="out"></pre>
+<img id="img">
+</main>
+
+<script src="../js/data.js"></script>
+<script src="../js/logic.js"></script>
+<script>
+const id=new URLSearchParams(location.search).get("id");
+title.innerText=TOOLS.find(t=>t.id===id).name;
+function run(){LOGIC[id]&&LOGIC[id]();}
+</script>
+</body>
+</html>
